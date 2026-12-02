@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="The EPM JIT Auth Request app brings BeyondTrust Endpoint Privilege Management Just-In-Time access approvals directly into Slack." />
+  <title>EPM JIT Auth Request for Slack — BeyondTrust</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; background: #fff; }
+
+    /* NAV */
+    nav {
+      background: #0a2657;
+      padding: 0 40px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+    nav .nav-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+    nav .nav-bottom {
+      display: flex;
+      align-items: center;
+      padding: 10px 0;
+      gap: 28px;
+    }
+    nav .brand { color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
+    nav .nav-links a { color: #fff; text-decoration: none; font-size: 14px; font-weight: 500; }
+    nav .nav-links a:hover { text-decoration: underline; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #0a2657 0%, #0d3380 100%);
+      color: white;
+      padding: 90px 40px;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 24px;
+    }
+    .hero h1 { font-size: 44px; font-weight: 800; line-height: 1.15; margin-bottom: 20px; }
+    .hero h1 span { color: #E8621A; }
+    .hero p { font-size: 19px; opacity: 0.9; max-width: 620px; margin: 0 auto 40px; line-height: 1.65; }
+    .add-to-slack {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      color: #1a1a1a;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 6px;
+      text-decoration: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .add-to-slack:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.35); transform: translateY(-1px); }
+    .add-to-slack img { height: 22px; }
+
+    /* SECTION COMMON */
+    section { padding: 72px 40px; }
+    .section-title { font-size: 32px; font-weight: 700; text-align: center; margin-bottom: 12px; }
+    .section-sub { font-size: 17px; color: #555; text-align: center; max-width: 580px; margin: 0 auto 48px; line-height: 1.6; }
+
+    /* FEATURES */
+    .features { background: #f9f7f4; }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; max-width: 1000px; margin: 0 auto; }
+    .feature-card { background: #fff; border-radius: 10px; padding: 28px; border-top: 4px solid #E8621A; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .feature-card .icon { font-size: 28px; margin-bottom: 14px; }
+    .feature-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { font-size: 15px; color: #555; line-height: 1.6; }
+
+    /* SCREENSHOTS */
+    .screenshots { background: #fff; }
+    .screenshot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; max-width: 1000px; margin: 0 auto; }
+    .screenshot-item { text-align: center; }
+    .screenshot-item .caption { font-size: 14px; color: #666; margin-top: 12px; font-style: italic; }
+
+    /* Slack UI Mockups */
+    .slack-mockup {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .slack-mockup .mockup-bar {
+      background: #4a154b;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mockup-bar .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .mockup-bar .channel-name { color: #fff; font-size: 13px; font-weight: 600; margin-left: 8px; }
+    .slack-mockup .mockup-body { padding: 20px 16px; background: #fff; }
+    .slack-msg { display: flex; gap: 10px; margin-bottom: 16px; }
+    .slack-msg .avatar { width: 36px; height: 36px; border-radius: 6px; background: #E8621A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 800; color: #fff; }
+    .slack-msg .avatar img { width: 24px; height: 24px; }
+    .slack-msg .msg-content { flex: 1; }
+    .slack-msg .msg-sender { font-size: 13px; font-weight: 700; color: #1a1a1a; }
+    .slack-msg .msg-sender .app-tag { font-size: 10px; background: #e0e0e0; color: #555; padding: 1px 5px; border-radius: 3px; font-weight: 500; margin-left: 4px; vertical-align: middle; }
+    .slack-msg .msg-text { font-size: 14px; color: #1a1a1a; margin-top: 2px; line-height: 1.5; }
+    .slack-msg .msg-text strong { font-weight: 700; }
+    .btn-approve { background: #007a5a; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; margin-right: 8px; }
+    .btn-deny { background: #e01e5a; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .slack-modal { background: #fff; border-radius: 10px; border: 1px solid #ddd; box-shadow: 0 4px 16px rgba(0,0,0,0.12); overflow: hidden; }
+    .modal-header { background: #f9f7f4; padding: 16px 20px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h4 { font-size: 16px; font-weight: 700; }
+    .modal-body { padding: 16px 20px; }
+    .modal-field { margin-bottom: 14px; }
+    .modal-field label { font-size: 12px; font-weight: 600; color: #555; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .modal-field input, .modal-field textarea {
+      width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 8px 10px; font-size: 14px; color: #1a1a1a; background: #fff;
+    }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid #ddd; display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-footer .btn-cancel { background: #fff; border: 1px solid #ddd; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .modal-footer .btn-submit { background: #007a5a; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .redacted { background: #1a1a1a; color: #1a1a1a; border-radius: 3px; display: inline-block; min-width: 60px; }
+
+    /* HOW IT WORKS */
+    .how-it-works { background: #f9f7f4; }
+    .steps { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 900px; margin: 0 auto; }
+    .step { display: flex; align-items: flex-start; gap: 16px; max-width: 400px; background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .step-num { background: #E8621A; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex-shrink: 0; }
+    .step-text h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .step-text p { font-size: 14px; color: #555; line-height: 1.55; }
+    .step-text code { background: #e8edf7; padding: 2px 6px; border-radius: 3px; font-size: 13px; color: #0a2657; font-weight: 600; }
+
+    /* INSTALL GUIDE */
+    .install-guide { background: #fff; }
+    .install-guide .guide-wrap { max-width: 800px; margin: 0 auto; }
+    .guide-step { display: flex; gap: 20px; margin-bottom: 36px; padding-bottom: 36px; border-bottom: 1px solid #ece8e1; }
+    .guide-step:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .guide-num { background: #0a2657; color: #fff; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+    .guide-content h3 { font-size: 19px; font-weight: 700; margin-bottom: 10px; }
+    .guide-content p { font-size: 15px; color: #444; line-height: 1.65; margin-bottom: 10px; }
+    .guide-content code { background: #e8edf7; padding: 3px 8px; border-radius: 4px; font-size: 14px; color: #0a2657; font-weight: 600; }
+    .code-block { background: #1a1a1a; color: #e8e8e8; padding: 14px 18px; border-radius: 6px; font-size: 13px; font-family: monospace; margin-top: 10px; overflow-x: auto; }
+    .field-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    .field-table th { background: #0a2657; color: #fff; padding: 10px 14px; text-align: left; }
+    .field-table td { padding: 10px 14px; border-bottom: 1px solid #ece8e1; }
+    .field-table tr:last-child td { border-bottom: none; }
+    .field-table tr:nth-child(even) td { background: #f9f7f4; }
+
+    /* REQUIREMENTS */
+    .requirements { background: #f9f7f4; }
+    .req-wrap { max-width: 680px; margin: 0 auto; }
+    .req-list { list-style: none; background: #fff; border-radius: 10px; padding: 8px 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .req-list li { padding: 12px 0; border-bottom: 1px solid #ece8e1; font-size: 15px; color: #333; display: flex; align-items: center; gap: 10px; }
+    .req-list li:last-child { border-bottom: none; }
+    .req-list li::before { content: "✓"; color: #E8621A; font-weight: 800; font-size: 16px; }
+
+    /* CTA */
+    .cta { background: linear-gradient(135deg, #0a2657 0%, #0d3380 100%); color: #fff; text-align: center; padding: 72px 40px; }
+    .cta h2 { font-size: 34px; font-weight: 800; margin-bottom: 14px; }
+    .cta p { font-size: 18px; opacity: 0.9; margin-bottom: 36px; max-width: 520px; margin-left: auto; margin-right: auto; }
+
+    /* FOOTER */
+    footer { background: #1a1a1a; color: #aaa; text-align: center; padding: 28px 40px; font-size: 13px; }
+    footer a { color: #E8621A; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 30px; }
+      nav .nav-links { display: none; }
+      section { padding: 48px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-top">
+      <img src="images/beyondtrust-logo.png" alt="BeyondTrust" style="height:44px;width:auto;" />
+      <div style="width:1px;height:36px;background:rgba(255,255,255,0.3);"></div>
+      <span class="brand">Endpoint Privilege Management (EPM) JIT Authorization Request Integration App</span>
+    </div>
+    <div class="nav-bottom nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#install">Install & Configure</a>
+      <a href="#requirements">Requirements</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="badge">BeyondTrust for Slack</div>
+    <h1>EPM Just-In-Time Access Approvals,<br><span>directly in Slack</span></h1>
+    <p>Streamline BeyondTrust Endpoint Privilege Management privilege request approvals without leaving Slack. One command, instant decisions, real-time API integration.</p>
+    <a href="https://jp3dnduszk.execute-api.us-east-1.amazonaws.com/dev/slack/install" class="add-to-slack">
+      Add to Slack
+    </a>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <h2 class="section-title">Everything you need, right in Slack</h2>
+    <p class="section-sub">Eliminate tool-switching for EPM privilege approvals. The entire workflow lives inside Slack.</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">⚡</div>
+        <h3>One-Command Requests</h3>
+        <p>Users run <code>/requestprivileges</code> to instantly post an access request to the channel with Approve and Deny buttons.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">✅</div>
+        <h3>Inline Approvals</h3>
+        <p>Approvers act directly in Slack — no need to log into a separate console. Decisions are submitted in seconds.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔗</div>
+        <h3>Real-Time API Integration</h3>
+        <p>Approval decisions are sent directly to the BeyondTrust EPM API in real time, with ticket number, ITSM ID, duration, and reason captured.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🏢</div>
+        <h3>Per-Workspace Configuration</h3>
+        <p>Each workspace configures its own BeyondTrust credentials via <code>/config</code>. Supports multi-workspace deployments.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOTS -->
+  <section class="screenshots" id="screenshots">
+    <h2 class="section-title">See it in action</h2>
+    <p class="section-sub">The entire approval workflow happens inside Slack — from request submission to BeyondTrust API confirmation.</p>
+    <div class="screenshot-grid">
+
+      <!-- Screenshot 1: Request with Approve/Deny -->
+      <div class="screenshot-item">
+        <img src="images/approve-deny.png" alt="EPM JIT Access Request with Approve and Deny buttons" style="max-width:100%;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.1);" />
+      </div>
+
+      <!-- Screenshot 2: Decision Modal -->
+      <div class="screenshot-item">
+        <img src="images/epm-request-details.png" alt="EPM Request Details form" style="max-width:100%;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.1);" />
+      </div>
+
+      <!-- Screenshot 3: Config Modal -->
+      <div class="screenshot-item">
+        <img src="images/app-configuration.png" alt="App Configuration form" style="max-width:100%;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.1);" />
+      </div>
+
+      <!-- Screenshot 4: Incoming EPM notification -->
+      <div class="screenshot-item">
+        <img src="images/epm-notification.png" alt="EPM JIT Auth Request notification in Slack" style="max-width:100%;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.1);" />
+      </div>
+
+      <!-- Screenshot 5: Live Slack workspace -->
+      <div class="screenshot-item">
+        <img src="images/slack-workspace.png" alt="EPM JIT Auth Request in live Slack workspace" style="max-width:100%;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.1);" />
+        <p class="caption">Live view in Slack — notifications appear directly in your channel</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works" id="how-it-works">
+    <h2 class="section-title">How it works</h2>
+    <p class="section-sub">Four simple steps from installation to your first approved request.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <h4>Install the app</h4>
+          <p>Click <strong>Add to Slack</strong> and authorize the app for your workspace. A webhook URL is generated automatically for your channel.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <h4>Configure BeyondTrust credentials</h4>
+          <p>Run <code>/config</code> to enter your BeyondTrust Client ID, Client Secret, Token URL, and API URL. Credentials are stored securely per workspace.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <h4>Submit a privilege request</h4>
+          <p>Run <code>/requestprivileges</code> in any channel to post an access request with <strong>Approve</strong> and <strong>Deny</strong> buttons visible to the team.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          <h4>Approve or Deny</h4>
+          <p>Approvers click a button, fill in ticket details, and submit. The decision is sent to the BeyondTrust EPM API instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL & CONFIGURE GUIDE -->
+  <section class="install-guide" id="install">
+    <h2 class="section-title">Installation &amp; Configuration</h2>
+    <p class="section-sub">Get up and running in minutes. No code required.</p>
+    <div class="guide-wrap">
+
+      <div class="guide-step">
+        <div class="guide-num">1</div>
+        <div class="guide-content">
+          <h3>Add the app to your Slack workspace</h3>
+          <p>Click the <strong>Add to Slack</strong> button below or at the top of this page. You will be redirected to Slack's authorization page.</p>
+          <p>Review the requested permissions and click <strong>Allow</strong>. When prompted, select the channel where EPM notifications should be posted (e.g., <code>#general</code>).</p>
+          <p>After authorization, you will see a confirmation page displaying your <strong>BeyondTrust PMC Webhook URL</strong>. Copy and save this URL — you will need it in Step 3.</p>
+          <br>
+          <a href="https://jp3dnduszk.execute-api.us-east-1.amazonaws.com/dev/slack/install" class="add-to-slack" style="display:inline-flex;">
+                  Add to Slack
+          </a>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">2</div>
+        <div class="guide-content">
+          <h3>Configure BeyondTrust credentials in Slack</h3>
+          <p>In any Slack channel or direct message, run the configuration command:</p>
+          <div class="code-block">/config</div>
+          <p style="margin-top:12px;">The App Configuration form will appear. Enter your BeyondTrust API credentials:</p>
+          <table class="field-table">
+            <tr><th>Field</th><th>Description</th></tr>
+            <tr><td><strong>Client ID</strong></td><td>Your BeyondTrust API OAuth Client ID</td></tr>
+            <tr><td><strong>Client Secret</strong></td><td>Your BeyondTrust API OAuth Client Secret</td></tr>
+            <tr><td><strong>OAuth Token URL</strong></td><td>The URL used to obtain a BeyondTrust access token</td></tr>
+            <tr><td><strong>API URL</strong></td><td>The BeyondTrust EPM Authorization Request API endpoint</td></tr>
+          </table>
+          <p style="margin-top:12px;">Click <strong>Save</strong>. You will receive a direct message confirming the configuration was saved successfully.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">3</div>
+        <div class="guide-content">
+          <h3>Add the webhook URL to BeyondTrust PMC</h3>
+          <p>In your BeyondTrust Privilege Management Console, navigate to <strong>Configuration → Webhook Settings</strong> and create a new webhook entry.</p>
+          <p>Paste the webhook URL from Step 1 into the URL field. This enables EPM to send real-time JIT request notifications directly to your Slack channel.</p>
+          <p>If you need to retrieve your webhook URL at any time, run:</p>
+          <div class="code-block">/webhookinfo</div>
+          <p style="margin-top:12px;">The app will send your webhook URL as a direct message.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">4</div>
+        <div class="guide-content">
+          <h3>Start approving requests</h3>
+          <p>When an EPM JIT request comes in, it will appear in your configured Slack channel. To manually trigger a request, run:</p>
+          <div class="code-block">/requestprivileges</div>
+          <p style="margin-top:12px;">An access request card will appear with <strong>Approve</strong> and <strong>Deny</strong> buttons. Approvers click a button, fill in the ticket details, and submit — the decision is sent to BeyondTrust instantly.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- REQUIREMENTS -->
+  <section class="requirements" id="requirements">
+    <h2 class="section-title">Requirements</h2>
+    <p class="section-sub">The following are needed to use the EPM JIT Auth Request app.</p>
+    <div class="req-wrap">
+      <ul class="req-list">
+        <li>Active BeyondTrust Endpoint Privilege Management subscription</li>
+        <li>BeyondTrust API Client ID and Client Secret</li>
+        <li>BeyondTrust OAuth Token URL</li>
+        <li>BeyondTrust Authorization Request API URL</li>
+        <li>Slack workspace admin rights to install the app</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <h2>Ready to get started?</h2>
+    <p>Install the EPM JIT Auth Request app and start approving privilege requests in Slack today.</p>
+    <a href="https://jp3dnduszk.execute-api.us-east-1.amazonaws.com/dev/slack/install" class="add-to-slack">
+      Add to Slack
+    </a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Copyright &copy; 1999 &mdash; 2026 BeyondTrust Corporation. All rights reserved. Other trademarks identified on this page are owned by their respective owners. BeyondTrust Corporation is not a chartered bank or trust company, or depository institution. It is not authorized to accept deposits or trust accounts and is not licensed or regulated by any state or federal banking authority.</p>
+    <p style="margin-top:12px;">
+      <a href="https://www.beyondtrust.com/privacy-center">Privacy Policy</a>
+      &nbsp;|&nbsp; <a href="https://www.beyondtrust.com/customer-support-guide">Support</a>
+      &nbsp;|&nbsp; <a href="https://www.beyondtrust.com/eula">Terms of Service</a>
+    </p>
+  </footer>
+
+</body>
+</html>
